@@ -1,0 +1,64 @@
+# =============================================================================
+# TrustSkin AI — Training Configuration
+# =============================================================================
+# Controls the training loop for all models (ResNet-50, EfficientNet-B4).
+# Splits/preprocessing are defined in dataset_config.yaml.
+# =============================================================================
+
+# --- Optimization ---
+optimizer:
+  name: "adamw"                 # adamw | adam | sgd
+  lr: 1.0e-4                   # base learning rate
+  weight_decay: 1.0e-4
+  # Adam-family betas (optional)
+  betas: [0.9, 0.999]
+
+loss:
+  # Class weighting strategy is read from data/processed/class_weights.json.
+  # Options: "weighted_crossentropy" uses inverse-frequency weights from prep.
+  name: "weighted_crossentropy"
+  label_smoothing: 0.0         # 0.0 = off; use e.g. 0.1 to regularize
+
+# --- Scheduler ---
+scheduler:
+  name: "cosine"               # cosine | onecycle | plateau | none
+  # Cosine / OneCycle
+  t_max: 30                    # total epochs (cosine)
+  eta_min: 1.0e-6              # minimum LR (cosine)
+  # OneCycle specific
+  pct_start: 0.3
+  # ReduceLROnPlateau specific
+  patience: 3
+  factor: 0.5
+
+# --- Loop ---
+training:
+  epochs: 30
+  batch_size: 32               # matches dataset_config dataloader
+  num_workers: 4
+  pin_memory: true
+  gradient_clip: 1.0           # max norm, or 0.0 to disable
+  # Mixed precision (AMP). Only used if device is CUDA — a no-op on CPU.
+  amp: true
+  log_interval: 20             # steps between metric logs during training
+  save_every: -1               # checkpoint every N epochs (-1 = only best)
+
+# --- Early stopping ---
+early_stopping:
+  enabled: true
+  metric: "val_macro_f1"       # optimize this metric
+  mode: "max"                  # max = higher is better
+  patience: 7
+  min_delta: 1.0e-4
+
+# --- Checkpointing ---
+checkpoint:
+  dir: "experiments/runs"      # per-run subfolder auto-created under this
+  filename_prefix: "ckpt"
+  save_best_only: true
+  # Keys saved per checkpoint (torch.save dict)
+  save_keys: ["epoch", "model_state", "optimizer_state", "scheduler_state",
+              "best_val_macro_f1", "config"]
+
+# --- Tracked training metric ---
+track_metrics: ["loss", "accuracy", "macro_f1"]

@@ -1,0 +1,51 @@
+# =============================================================================
+# TrustSkin AI — Trustworthiness Configuration
+# =============================================================================
+# Parameters for the three trust components + the combined Trust Indicator.
+# Applied to the best model AFTER training.
+# =============================================================================
+
+# --- 1. Calibration (Temperature Scaling) ---
+calibration:
+  method: "temperature_scaling"   # temperature_scaling | none
+  lr: 0.01                        # SGD LR for optimizing temperature
+  max_iter: 1000                  # max optimization iterations
+  # Temperature is fit on the VALIDATION set (never the test set).
+
+# --- 2. Uncertainty (Monte Carlo Dropout) ---
+uncertainty:
+  method: "mc_dropout"            # mc_dropout | softmax_entropy | none
+  mc_dropout:
+    n_forward_passes: 50          # passes in inference (dropout kept ON)
+    dropout_enabled_layers: ["fc"]  # which head layers keep dropout active
+    temperature_front: false      # apply calibrated temperature on MC logits
+  # Result -> predictive entropy + expected entropy across passes.
+
+# --- 3. Visual Explanation (Grad-CAM++) ---
+explanation:
+  method: "grad_cam_pp"           # grad_cam_pp | grad_cam | none
+  target_layer: "auto"            # "auto" resolves per architecture
+  # If "auto" fails, set one of:
+  #   resnet50:        "layer4"
+  #   efficientnet_b4: "features.7"  (final block; adjust per arch)
+  post_process: true              # upsample + overlay heatmap on image
+  output_dir: "experiments/heatmaps"
+  colormap: "jet"
+
+# --- 4. Trust Indicator (combines all three) ---
+trust_indicator:
+  # Confidence (calibrated softmax max-prob) thresholds
+  high_conf_threshold: 0.80
+  low_conf_threshold: 0.50
+  # Uncertainty (predictive entropy) thresholds — normalized to [0,1]
+  # using log(num_classes) as the max entropy.
+  high_uncertainty_threshold: 0.5    # above this -> Low trust
+  medium_uncertainty_threshold: 0.3  # above this -> Review needed
+  # Explanation gate: require heatmap to activate a minimum fraction of
+  # salient pixels near image center vs. background (optional, heuristic).
+  explanation_saliency_frac: 0.0     # 0.0 = do not gate on explanation
+
+  levels:
+    high: "HIGH TRUST"
+    review: "REVIEW NEEDED"
+    low: "LOW TRUST"

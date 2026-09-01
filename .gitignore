@@ -1,0 +1,39 @@
+# -----------------------------------------------------------------------------
+# TrustSkin AI — Git Ignore
+# -----------------------------------------------------------------------------
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# --- Notebooks checkpoints ---
+.ipynb_checkpoints/
+
+# --- Data (raw dataset is large; keep splits/processed on disk but not in git) ---
+data/HAM10000/
+# Comment the above if you DO want to version the splits/processed CSVs,
+# then keep only the raw images excluded:
+# data/HAM10000/HAM10000_images_part_1/
+# data/HAM10000/HAM10000_images_part_2/
+
+# --- Experiments / checkpoints / artifacts ---
+experiments/runs/
+*.pt
+*.pth
+*.ckpt
+
+# --- Logs ---
+logs/
+*.log
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

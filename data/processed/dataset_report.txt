@@ -1,0 +1,167 @@
+#=======================================================================
+# TRUSTSKIN AI — HAM10000 DATASET PREPARATION REPORT
+#=======================================================================
+
+========================================================================
+DATASET VALIDATION REPORT
+========================================================================
+[PASS] Metadata record count: 10015 records (expected 10015)
+[PASS] Metadata columns: All 7 expected columns present
+[PASS] Image folders: part_1: 5000, part_2: 5015, total: 10015
+[PASS] Image count matches metadata: 10015 images on disk = 10015 metadata rows
+[PASS] Duplicate image_ids: No duplicate image_ids found
+[PASS] Unique image_ids: 10015 unique image_ids
+[PASS] Image cross-reference: All 10015 metadata image_ids map to files, 0 orphans
+[PASS] Class labels: All 7 classes present: ['akiec', 'bcc', 'bkl', 'df', 'mel', 'nv', 'vasc']
+[PASS] Image integrity: All 10015 images have valid JPEG headers and >1KB
+[WARN] Missing values: 1 columns have NULLs
+          age: 57 NULLs (0.6%)
+[PASS] dx_type values: All values valid: ['confocal', 'consensus', 'follow_up', 'histo']
+[WARN] Sex values: All values valid. 57 'unknown' entries
+[PASS] Age values: Range: 0.0-85.0, Zero: 39, NaN: 57, Negative: 0, >100: 0
+[PASS] Split lesion overlap: Zero overlapping lesion_ids between train/val/test
+[PASS] Split image overlap: Zero overlapping image_ids between train/val/test
+[PASS] All images assigned: 10015/10015 images assigned to splits
+[PASS] All lesions assigned: 7470 unique lesions across all splits
+[PASS] Split image paths: All images in splits have valid file paths
+[PASS] Original files untouched: 10015 original images intact
+========================================================================
+Overall: ALL CHECKS PASSED
+========================================================================
+
+------------------------------------------------------------------------
+DATASET STATISTICS
+------------------------------------------------------------------------
+  Total images:       10015
+  Total lesions:      7470
+  Unique images:      10015
+  Number of classes:  7
+  Imbalance ratio:    58.3:1
+
+  Class Distribution:
+  Class      Count       %   Weight
+  -------- ------- ------- --------
+  nv          6705   67.0%   0.2134  # Melanocytic nevi
+  mel         1113   11.1%   1.2855  # Melanoma
+  bkl         1099   11.0%   1.3018  # Benign keratosis-like lesions
+  bcc          514    5.1%   2.7835  # Basal cell carcinoma
+  akiec        327    3.3%   4.3753  # Actinic keratoses
+  vasc         142    1.4%  10.0755  # Vascular lesions
+  df           115    1.1%  12.4410  # Dermatofibroma
+
+------------------------------------------------------------------------
+SPLIT STATISTICS
+------------------------------------------------------------------------
+
+  TRAIN:
+    Images:        7008 (70.0%)
+    Lesion IDs:    5225
+    Class distribution:
+      nv        4667 ( 66.6%)
+      mel        790 ( 11.3%)
+      bkl        780 ( 11.1%)
+      bcc        363 (  5.2%)
+      akiec      230 (  3.3%)
+      vasc        98 (  1.4%)
+      df          80 (  1.1%)
+
+  VAL:
+    Images:        1491 (14.9%)
+    Lesion IDs:    1118
+    Class distribution:
+      nv        1018 ( 68.3%)
+      mel        160 ( 10.7%)
+      bkl        155 ( 10.4%)
+      bcc         70 (  4.7%)
+      akiec       51 (  3.4%)
+      vasc        21 (  1.4%)
+      df          16 (  1.1%)
+
+  TEST:
+    Images:        1516 (15.1%)
+    Lesion IDs:    1127
+    Class distribution:
+      nv        1020 ( 67.3%)
+      mel        163 ( 10.8%)
+      bkl        164 ( 10.8%)
+      bcc         81 (  5.3%)
+      akiec       46 (  3.0%)
+      vasc        23 (  1.5%)
+      df          19 (  1.3%)
+
+------------------------------------------------------------------------
+LEAKAGE CHECK
+------------------------------------------------------------------------
+  Lesion ID overlap:
+    train <-> val:   0 PASS
+    train <-> test:  0 PASS
+    val   <-> test:  0 PASS
+  Image ID overlap:
+    train <-> val:   0 PASS
+    train <-> test:  0 PASS
+    val   <-> test:  0 PASS
+
+  Total images assigned: 10015/10015 PASS
+
+------------------------------------------------------------------------
+PREPROCESSING CONFIGURATION
+------------------------------------------------------------------------
+  Image size:      [224, 224]
+  Input channels:  3
+  Normalization:   ImageNet
+    Mean:          [0.485, 0.456, 0.406]
+    Std:           [0.229, 0.224, 0.225]
+  Interpolation:   bilinear
+
+  Validation/Test preprocessing:
+    - LoadRGB: Load image as RGB
+    - Resize: Resize to [224, 224]
+    - ToTensor: Convert to float tensor (C,H,W)
+    - Normalize: ImageNet normalization: mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]
+  Augmentation: NONE — deterministic preprocessing only
+
+------------------------------------------------------------------------
+AUGMENTATION CONFIGURATION (Training Only)
+------------------------------------------------------------------------
+  Status: ENABLED
+    - RandomHorizontalFlip (p=0.5): Mirror left-right (50% chance)
+    - RandomVerticalFlip (p=0.5): Mirror top-bottom (50% chance)
+    - RandomRotation (p=0.7): Rotate ±15°
+    - RandomResizedCrop (p=0.5): Random crop + resize
+    - ColorJitter (p=0.5): Mild color/brightness jitter
+
+------------------------------------------------------------------------
+REPRODUCIBILITY
+------------------------------------------------------------------------
+  Random seed:     42
+  Config file:     configs/dataset_config.yaml
+  Framework:       PyTorch (compatible)
+
+------------------------------------------------------------------------
+FILES CREATED
+------------------------------------------------------------------------
+  - configs/dataset_config.yaml
+  - src/dataset_prep.py
+  - data/splits/train.csv
+  - data/splits/val.csv
+  - data/splits/test.csv
+  - data/processed/cleaned_metadata.csv
+  - data/processed/class_weights.json
+  - data/processed/augmentation_config.json
+  - data/processed/preprocessing_config.json
+  - data/processed/dataset_report.txt
+
+#=======================================================================
+# SAFETY VERIFICATION
+#=======================================================================
+  Original images untouched:       VERIFIED (10,015)
+  No lesion in multiple splits:    VERIFIED
+  No image in multiple splits:     VERIFIED
+  All split images exist:          CHECKED
+  All 7 labels valid:              VERIFIED
+  Val/test no random augmentation: VERIFIED
+  No data leakage detected:        VERIFIED
+
+#=======================================================================
+# READY FOR MODEL TRAINING
+#=======================================================================

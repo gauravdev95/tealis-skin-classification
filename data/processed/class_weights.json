@@ -1,0 +1,33 @@
+{
+  "total": 10015,
+  "num_classes": 7,
+  "class_counts": {
+    "nv": 6705,
+    "mel": 1113,
+    "bkl": 1099,
+    "bcc": 514,
+    "akiec": 327,
+    "vasc": 142,
+    "df": 115
+  },
+  "class_percentages": {
+    "nv": 66.95,
+    "mel": 11.11,
+    "bkl": 10.97,
+    "bcc": 5.13,
+    "akiec": 3.27,
+    "vasc": 1.42,
+    "df": 1.15
+  },
+  "class_weights": {
+    "nv": 0.2134,
+    "mel": 1.2855,
+    "bkl": 1.3018,
+    "bcc": 2.7835,
+    "akiec": 4.3753,
+    "vasc": 10.0755,
+    "df": 12.441
+  },
+  "imbalance_ratio": 58.3,
+  "strategy": "inverse_frequency"
+}

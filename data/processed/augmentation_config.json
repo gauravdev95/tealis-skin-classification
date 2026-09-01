@@ -1,0 +1,44 @@
+{
+  "enabled": true,
+  "transforms": [
+    {
+      "name": "RandomHorizontalFlip",
+      "p": 0.5,
+      "description": "Mirror left-right (50% chance)"
+    },
+    {
+      "name": "RandomVerticalFlip",
+      "p": 0.5,
+      "description": "Mirror top-bottom (50% chance)"
+    },
+    {
+      "name": "RandomRotation",
+      "degrees": 15,
+      "p": 0.7,
+      "description": "Rotate \u00b115\u00b0"
+    },
+    {
+      "name": "RandomResizedCrop",
+      "scale": [
+        0.9,
+        1.0
+      ],
+      "ratio": [
+        0.9,
+        1.1
+      ],
+      "p": 0.5,
+      "description": "Random crop + resize"
+    },
+    {
+      "name": "ColorJitter",
+      "brightness": 0.15,
+      "contrast": 0.15,
+      "saturation": 0.1,
+      "hue": 0.02,
+      "p": 0.5,
+      "description": "Mild color/brightness jitter"
+    }
+  ],
+  "note": "NOT applied to validation/test images"
+}

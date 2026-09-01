@@ -1,0 +1,142 @@
+# =============================================================================
+# TrustSkin AI — Dataset Configuration
+# =============================================================================
+# All preprocessing, splits, and augmentations are controlled from this file.
+# Changing this file invalidates previous splits/preprocessing — re-run pipeline.
+# =============================================================================
+
+# --- Reproducibility ---
+seed: 42
+
+# --- Paths ---
+paths:
+  root: "data"
+  metadata: "data/HAM10000/HAM10000_metadata.csv"
+  images_part1: "data/HAM10000/HAM10000_images_part_1"
+  images_part2: "data/HAM10000/HAM10000_images_part_2"
+  splits_dir: "data/splits"
+  processed_dir: "data/processed"
+  train_csv: "data/splits/train.csv"
+  val_csv: "data/splits/val.csv"
+  test_csv: "data/splits/test.csv"
+
+# --- Dataset ---
+dataset:
+  name: "HAM10000"
+  num_classes: 7
+  class_names:
+    - nv       # Melanocytic nevi (benign)
+    - mel      # Melanoma (malignant)
+    - bkl      # Benign keratosis-like lesions
+    - bcc      # Basal cell carcinoma (malignant)
+    - akiec    # Actinic keratoses / Bowen's disease (pre-malignant)
+    - vasc     # Vascular lesions
+    - df       # Dermatofibroma (benign)
+
+  # Human-readable class names for reporting
+  class_full_names:
+    nv: "Melanocytic nevi"
+    mel: "Melanoma"
+    bkl: "Benign keratosis-like lesions"
+    bcc: "Basal cell carcinoma"
+    akiec: "Actinic keratoses"
+    vasc: "Vascular lesions"
+    df: "Dermatofibroma"
+
+  # Clinical binary mapping: malignant vs benign (for optional binary evaluation)
+  malignant_classes: ["mel", "bcc"]
+  pre_malignant_classes: ["akiec"]
+  benign_classes: ["nv", "bkl", "vasc", "df"]
+
+# --- Train/Val/Test Split ---
+split:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  stratify_by: "dx"            # Stratify by class label
+  group_by: "lesion_id"        # Group by lesion_id to prevent leakage
+
+# --- Image Preprocessing ---
+preprocessing:
+  # Input image properties
+  input_channels: 3            # RGB
+
+  # Resize target for each model (width, height)
+  # All models will use the same size for fair comparison
+  image_size: [224, 224]
+
+  # Normalization: ImageNet stats (used by all pretrained models)
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+
+  # Interpolation method for resizing
+  interpolation: "bilinear"
+
+  # Handle unreadable images: "skip" or "black"
+  unreadable_strategy: "skip"
+
+# --- Data Augmentation (Training Only) ---
+augmentation:
+  enabled: true
+
+  # --- Spatial transforms ---
+  horizontal_flip:
+    enabled: true
+    p: 0.5
+
+  vertical_flip:
+    enabled: true
+    p: 0.5
+
+  random_rotation:
+    enabled: true
+    degrees: 15              # ±15 degrees
+    p: 0.7
+
+  random_crop:
+    enabled: true
+    scale: [0.9, 1.0]        # Crop 90-100% of image
+    ratio: [0.9, 1.1]        # Slight aspect ratio variation
+    p: 0.5
+
+  # --- Color/intensity transforms ---
+  color_jitter:
+    enabled: true
+    brightness: 0.15          # ±15% brightness
+    contrast: 0.15            # ±15% contrast
+    saturation: 0.1           # ±10% saturation
+    hue: 0.02                 # ±2% hue (very conservative for medical)
+    p: 0.5
+
+  # --- NOT used (too aggressive for medical images) ---
+  # - Gaussian noise
+  # - Aggressive rotations (>30°)
+  # - Elastic deformation
+  # - Random erasing / Cutout (could hide lesion boundaries)
+  # - Heavy blur
+
+# --- Data Loader ---
+dataloader:
+  batch_size: 32              # Placeholder — adjust per GPU memory
+  num_workers: 4              # Placeholder — adjust per system
+  pin_memory: true
+  drop_last: false            # Keep all samples in validation/test
+
+# --- Class Imbalance ---
+class_weights:
+  strategy: "inverse_frequency"  # Options: "none", "inverse_frequency", "effective_num"
+  # Computed at runtime: weight_i = total_samples / (num_classes * count_i)
+  # Applied via loss function during training, NOT by oversampling
+
+# --- Multi-model ---
+models:
+  shared:
+    image_size: [224, 224]
+    preprocessing: "imagenet"   # All use ImageNet normalization
+  targets:
+    - name: "resnet50"
+      architecture: "resnet50"
+      pretrained: true
+    - name: "efficientnet_b4"
+      architecture: "efficientnet_b4"
+      pretrained: true

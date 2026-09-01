@@ -1,0 +1,31 @@
+# =============================================================================
+# TrustSkin AI — Python Dependencies
+# =============================================================================
+# These versions are verified working on Python 3.14 (CPU build as of 2026-08).
+# For a GPU-enabled install, follow the PyTorch instructions for your CUDA
+# version at https://pytorch.org/get-started/locally/ and reinstall `torch` +
+# `torchvision` to a matching build.
+# =============================================================================
+
+# --- Core deep learning ---
+torch==2.11.0
+torchvision==0.26.0
+
+# --- Data handling ---
+pandas==2.3.3
+numpy==2.3.5
+Pillow==12.0.0
+
+# --- Metrics / evaluation ---
+scikit-learn==1.7.2
+scipy==1.16.3
+
+# --- Visualization ---
+matplotlib==3.10.8
+
+# --- Config / utilities ---
+PyYAML==6.0.3
+tqdm==4.67.1
+
+# --- Optional: Grad-CAM++ alternative implementation (see src/trustworthiness/explanation.py)
+# grad-cam==1.5.3
