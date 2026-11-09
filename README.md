@@ -288,7 +288,7 @@ It should be stated plainly that the initial hypothesis may not be fully confirm
 ## 📁 Project Structure
 
 ```text
-TrustSkin-AI/
+tealis-skin-classification/
 │
 ├── configs/                         # dataset_config · training_config · trust_config
 │   ├── dataset_config.yaml
@@ -339,8 +339,8 @@ TrustSkin-AI/
 ## ⚙️ Installation
 
 ```bash
-git clone https://github.com/gauravdev95/TrustSkin-AI.git
-cd TrustSkin-AI
+git clone https://github.com/gauravdev95/tealis-skin-classification.git
+cd tealis-skin-classification
 
 python -m venv venv
 source venv/bin/activate      # Windows: venv\Scripts\activate
